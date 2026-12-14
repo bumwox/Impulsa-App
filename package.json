@@ -1,0 +1,18 @@
+{
+  "name": "impulsa-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Impulsa: app de apoyo académico para estudiantes y docentes UDP (prototipo instalable)",
+  "scripts": {
+    "android:prepare": "cap add android && capacitor-assets generate --android && cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/app": "^6.0.2",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0"
+  }
+}
