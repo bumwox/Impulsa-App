@@ -1,8 +1,0 @@
-{
-  "appId": "cl.udp.impulsa",
-  "appName": "Impulsa",
-  "webDir": "www",
-  "android": {
-    "backgroundColor": "#FAFAF6"
-  }
-}
