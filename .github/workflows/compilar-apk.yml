@@ -1,0 +1,56 @@
+name: Compilar APK de Impulsa
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el proyecto
+        uses: actions/checkout@v4
+
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Ordenar archivos (www y assets)
+        run: |
+          mkdir -p www assets
+          if [ -f index.html ]; then cp index.html www/index.html; fi
+          for f in icon-only.png icon-foreground.png icon-background.png splash.png; do
+            if [ -f "$f" ]; then cp "$f" assets/; fi
+          done
+          test -f www/index.html || { echo "Falta index.html (ni en la raíz ni en www/)"; exit 1; }
+          ls -la www assets
+
+      - name: Instalar dependencias
+        run: npm install
+
+      - name: Crear el proyecto Android con el ícono
+        run: |
+          npx cap add android
+          npx capacitor-assets generate --android
+          npx cap sync android
+
+      - name: Compilar el APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Guardar el APK para descargarlo
+        uses: actions/upload-artifact@v4
+        with:
+          name: impulsa-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
